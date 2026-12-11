@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kalkulator Siklus Haid & Masa Subur</title>
+<meta name="claude:search" content="Kalkulator siklus menstruasi berbahasa Indonesia. Pengguna memasukkan tanggal mulai haid, lama haid dan panjang siklus, lalu tabel otomatis menampilkan tanggal selesai haid, masa subur, ovulasi dan haid berikutnya. Tabel masa subur punya pilihan dropdown Ya/Tidak untuk mencatat hubungan badan. Mirip period tracker atau fertility calendar.">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F5F1F8;--card:#fff;--ink:#2A1E33;--mut:#6E6478;--line:#E4DCEB;--red:#C2335B;--redbg:#FBE7EE;--teal:#1F7F72;--tealbg:#E1F3F0;--gold:#A87700;--goldbg:#FDF1D3;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17121C;--card:#221B29;--ink:#F1EAF6;--mut:#A99FB3;--line:#3A3043;--red:#F0718F;--redbg:#3A1B26;--teal:#5CC9B8;--tealbg:#15302C;--gold:#F0C35A;--goldbg:#3A2E12;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#17121C;--card:#221B29;--ink:#F1EAF6;--mut:#A99FB3;--line:#3A3043;--red:#F0718F;--redbg:#3A1B26;--teal:#5CC9B8;--tealbg:#15302C;--gold:#F0C35A;--goldbg:#3A2E12;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5}
+main{max-width:720px;margin:0 auto;padding:28px 18px 48px}
+h1{font-size:clamp(1.7rem,5vw,2.4rem);font-weight:800;line-height:1.1;margin:0 0 6px;letter-spacing:-.02em}
+p.lead{color:var(--mut);margin:0 0 24px}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:28px}
+label{font-size:.9rem;font-weight:600;display:block;margin-bottom:4px}
+input,select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+input:focus,select:focus{outline:2px solid var(--red);outline-offset:1px}
+h2{font-size:1.25rem;margin:0 0 10px}
+.wrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:18px;margin-bottom:28px}
+table{width:100%;border-collapse:collapse;min-width:420px}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line)}
+th{font-size:.85rem;color:var(--mut);font-weight:600}
+tr:last-child td{border-bottom:0}
+.tag{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.85rem;font-weight:600}
+.haid{background:var(--redbg);color:var(--red)}.subur{background:var(--tealbg);color:var(--teal)}.ovu{background:var(--goldbg);color:var(--gold)}
+.yn{appearance:none;-webkit-appearance:none;min-width:110px;padding-right:34px;font-weight:600;cursor:pointer;
+background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 17px) 52%,calc(100% - 12px) 52%;background-size:5px 5px;background-repeat:no-repeat}
+.yn.ya{background-color:var(--tealbg);color:var(--teal);border-color:var(--teal)}
+.yn.tidak{background-color:var(--bg);color:var(--mut)}
+.empty{padding:22px;color:var(--mut)}
+.note{font-size:.88rem;color:var(--mut)}
+.count{font-weight:600;margin:-14px 0 28px}
+</style>
+</head>
+<body>
+<main>
+<h1>Siklus haid & masa subur</h1>
+<p class="lead">Masukkan tanggal hari pertama haid. Isi juga haid bulan sebelumnya agar panjang siklus dihitung otomatis. Tanggal selesai haid, masa subur dan haid berikutnya dihitung otomatis.</p>
+
+<div class="form">
+  <div><label for="prev">Haid bulan sebelumnya (opsional)</label><input type="date" id="prev"></div>
+  <div><label for="start">Hari pertama haid</label><input type="date" id="start"></div>
+  <div><label for="len">Lama haid (hari)</label><input type="number" id="len" min="2" max="10" value="5"></div>
+  <div><label for="cyc">Panjang siklus (hari)</label><input type="number" id="cyc" min="21" max="40" value="28"></div>
+</div>
+
+<h2>Ringkasan siklus</h2>
+<div class="wrap"><table><thead><tr><th>Keterangan</th><th>Tanggal</th></tr></thead><tbody id="sum"><tr><td class="empty" colspan="2">Pilih tanggal hari pertama haid untuk melihat hasilnya.</td></tr></tbody></table></div>
+
+<h2>Catatan masa subur</h2>
+<div class="wrap"><table><thead><tr><th>Tanggal</th><th>Peluang hamil</th><th>Berhubungan badan?</th></tr></thead><tbody id="fert"><tr><td class="empty" colspan="3">Tabel muncul setelah tanggal diisi.</td></tr></tbody></table></div>
+<p class="count" id="count"></p>
+
+<p class="note">Hasil ini perkiraan berdasarkan siklus rata-rata (ovulasi ±14 hari sebelum haid berikutnya). Siklus yang tidak teratur bisa membuat tanggal bergeser, jadi jangan dipakai sebagai satu-satunya alat pencegah kehamilan. Catatan tersimpan hanya di browser ini.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const fmt=d=>d.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const key=d=>d.toISOString().slice(0,10);
+let notes={};
+try{const s=JSON.parse(localStorage.getItem('siklus')||'{}');notes=s.notes||{};if(s.start)$('start').value=s.start;if(s.prev)$('prev').value=s.prev;if(s.len)$('len').value=s.len;if(s.cyc)$('cyc').value=s.cyc;}catch(e){}
+function save(){try{localStorage.setItem('siklus',JSON.stringify({prev:$('prev').value,start:$('start').value,len:$('len').value,cyc:$('cyc').value,notes}))}catch(e){}}
+function render(){
+  const v=$('start').value,p=$('prev').value;
+  if(v&&p){const diff=Math.round((new Date(v+'T12:00:00')-new Date(p+'T12:00:00'))/864e5);if(diff>=21&&diff<=40)$('cyc').value=diff;}
+  save();
+  if(!v)return;
+  const len=Math.min(10,Math.max(2,+$('len').value||5)),cyc=Math.min(40,Math.max(21,+$('cyc').value||28));
+  const s=new Date(v+'T12:00:00'),end=add(s,len-1),ovu=add(s,cyc-14),fs=add(ovu,-5),fe=add(ovu,1),next=add(s,cyc);
+  $('sum').innerHTML=[
+    ['<span class="tag haid">Mulai haid</span>',fmt(s)],
+    ['<span class="tag haid">Selesai haid</span>',fmt(end)],
+    ['<span class="tag subur">Masa subur</span>',fmt(fs)+' – '+fmt(fe)],
+    ['<span class="tag ovu">Perkiraan ovulasi</span>',fmt(ovu)],
+    ['<span class="tag haid">Haid berikutnya</span>',fmt(next)]
+  ].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('');
+  let rows='';
+  for(let i=-5;i<=1;i++){
+    const d=add(ovu,i),k=key(d),val=notes[k]||'tidak';
+    const lvl=i===0?'<span class="tag ovu">Sangat tinggi (ovulasi)</span>':(i>=-2?'<span class="tag subur">Tinggi</span>':'<span class="tag subur">Sedang</span>');
+    rows+=`<tr><td>${fmt(d)}</td><td>${lvl}</td><td><select class="yn ${val}" data-k="${k}" aria-label="Berhubungan badan pada ${fmt(d)}"><option value="ya"${val==='ya'?' selected':''}>Ya</option><option value="tidak"${val==='tidak'?' selected':''}>Tidak</option></select></td></tr>`;
+  }
+  $('fert').innerHTML=rows;
+  document.querySelectorAll('.yn').forEach(el=>el.onchange=()=>{notes[el.dataset.k]=el.value;el.className='yn '+el.value;save();count()});
+  count();
+}
+function count(){const n=[...document.querySelectorAll('.yn')].filter(e=>e.value==='ya').length;$('count').textContent=`Berhubungan di masa subur: ${n} dari 7 hari.`}
+['prev','start','len','cyc'].forEach(id=>$(id).addEventListener('input',render));
+render();
+</script>
+</body>
+</html>
+ 
